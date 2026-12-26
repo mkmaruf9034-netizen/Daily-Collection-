@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07181c">
+<meta name="description" content="Daily Collection: fresh videos every day.">
+<title>Daily Collection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#07181c; --s1:#0e272d; --s2:#14343b; --line:#21505a;
+  --ink:#eefaf7; --mute:#8fb5b0; --amber:#ffb23e; --coral:#ff6b4a; --mint:#46e3b7;
+  --grad:linear-gradient(135deg,var(--amber),var(--coral));
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font:400 16px/1.5 'DM Sans',system-ui,sans-serif;color:var(--ink);min-height:100vh;
+  background:radial-gradient(700px 420px at 90% -8%,rgba(70,227,183,.16),transparent 65%),
+             radial-gradient(600px 400px at -10% 4%,rgba(255,178,62,.12),transparent 60%),var(--bg);
+  background-attachment:fixed;padding-bottom:env(safe-area-inset-bottom)
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+img{display:block}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* header */
+header{position:sticky;top:0;z-index:5;background:rgba(7,24,28,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px}
+.wrap{max-width:1080px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.35rem;letter-spacing:-.02em}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 18px rgba(255,107,74,.4)}
+.mark svg{width:16px;height:16px;fill:#2a1206;margin-left:2px}
+.search{flex:1;min-width:170px;position:relative;margin:0}
+.search input{width:100%;background:var(--s1);border:1px solid var(--line);border-radius:99px;padding:10px 16px 10px 42px;transition:border-color .2s}
+.search input:focus{outline:0;border-color:var(--amber)}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:6px 16px;border-radius:99px;border:1px solid var(--line);background:var(--s1);color:var(--mute);font-weight:500}
+.chip[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#2a1206;font-weight:700}
+
+main{padding:18px 16px 10px;max-width:1080px;margin:0 auto}
+
+/* hero */
+.hero{position:relative;display:block;width:100%;text-align:left;border-radius:26px;overflow:hidden;aspect-ratio:16/10;max-height:520px;
+  background:linear-gradient(135deg,var(--s2),var(--s1));border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(4,14,17,.96) 8%,rgba(4,14,17,.25) 60%,transparent)}
+.hero .in{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.hero h2{font-family:'Bricolage Grotesque','DM Sans',sans-serif;font-weight:800;font-size:clamp(1.35rem,5vw,2.2rem);line-height:1.15;max-width:640px;text-wrap:balance}
+.tag{background:rgba(70,227,183,.15);color:var(--mint);border:1px solid rgba(70,227,183,.5);border-radius:99px;padding:2px 12px;font-size:.82rem;font-weight:600}
+.cta{display:inline-flex;align-items:center;gap:8px;background:var(--grad);color:#2a1206;font-weight:700;padding:10px 22px;border-radius:99px;box-shadow:0 10px 26px rgba(255,107,74,.4)}
+.cta svg{width:16px;height:16px;fill:currentColor}
+
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 14px}
+.sec h2{font-family:'Bricolage Grotesque','DM Sans',sans-serif;font-size:1.25rem;font-weight:800}
+.sec small{color:var(--mute)}
+
+/* grid */
+.grid{display:grid;gap:18px 14px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.vid{display:block;text-align:left;width:100%;transition:transform .2s}
+.vid:active{transform:scale(.97)}
+.th{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,var(--s2),var(--s1));border:1px solid var(--line)}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.vid:hover .th img{transform:scale(1.05)}
+.th::after{content:"";position:absolute;inset:auto 0 0 0;height:50%;background:linear-gradient(transparent,rgba(4,14,17,.6))}
+.cat{position:absolute;z-index:2;left:8px;top:8px;font-size:.74rem;font-weight:600;background:rgba(4,14,17,.7);border:1px solid rgba(255,255,255,.15);padding:1px 10px;border-radius:99px}
+.state{position:absolute;z-index:2;right:8px;bottom:8px;width:38px;height:38px;border-radius:50%;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+.state svg{width:17px;height:17px;fill:#2a1206}
+.state.lk{background:rgba(4,14,17,.8);border:1px solid var(--amber)}
+.state.lk svg{fill:none;stroke:var(--amber);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.vid h3{font-size:.98rem;font-weight:600;line-height:1.35;margin-top:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:50px 10px}
+.more{display:block;margin:28px auto 0;padding:11px 34px;border-radius:99px;border:1px solid var(--line);background:var(--s1);font-weight:600}
+.more:hover{border-color:var(--amber)}
+
+footer{text-align:center;color:var(--mute);font-size:.88rem;padding:34px 16px 44px;margin-top:30px;border-top:1px solid var(--line)}
+
+/* modal */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(3,10,12,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.ov.on{display:flex}
+.box{width:100%;max-width:820px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.bar strong{font-weight:600;line-height:1.3}
+.x{flex:none;width:40px;height:40px;border-radius:50%;background:var(--s2);border:1px solid var(--line);font-size:1.1rem}
+.frame{aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.frame iframe,.frame video{width:100%;height:100%;border:0;display:block}
+.gate{max-width:420px;margin:0 auto;background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:26px 22px;text-align:center}
+.gate .ic{width:62px;height:62px;border-radius:50%;margin:0 auto 12px;background:rgba(255,178,62,.12);border:1px solid var(--amber);display:grid;place-items:center}
+.gate .ic svg{width:28px;height:28px;fill:none;stroke:var(--amber);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gate h3{font-family:'Bricolage Grotesque','DM Sans',sans-serif;font-size:1.2rem}
+.gate p{color:var(--mute);margin:6px 0 18px;font-size:.95rem}
+.btn{width:100%;padding:13px;border-radius:14px;background:var(--grad);color:#2a1206;font-weight:700;font-size:1.02rem;box-shadow:0 10px 24px rgba(255,107,74,.35)}
+.btn[disabled]{opacity:.6}
+.row{display:flex;gap:10px}
+.row .btn{flex:1;letter-spacing:.04em}
+.sq{flex:none;width:52px;border-radius:14px;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center}
+.sq svg{width:22px;height:22px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+.link{margin-top:10px;color:var(--mute);padding:8px;text-decoration:underline}
+
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);background:var(--grad);color:#2a1206;font-weight:700;padding:10px 20px;border-radius:99px;z-index:30;display:none;max-width:92vw;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+[hidden]{display:none!important}
+#admin{align-items:flex-start}
+.panel{background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:18px;margin:auto}
+.panel label{display:block;font-size:.88rem;color:var(--mute);margin:12px 0 4px}
+.panel input[type=text],.panel input[type=url],.panel input[type=email],.panel input[type=password],.panel input[type=number],.panel textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.panel textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
+.panel input:focus,.panel textarea:focus{outline:0;border-color:var(--amber)}
+.panel .btn{margin-top:14px}
+.panel h4{margin:22px 0 6px;padding-top:16px;border-top:1px solid var(--line);color:var(--amber)}
+.pick{padding:9px 16px;border-radius:12px;background:var(--s2);border:1px solid var(--line);font-weight:600}
+#prev{margin-top:10px;max-width:180px;border-radius:10px;border:1px solid var(--line)}
+.msg{min-height:20px;margin-top:8px;font-size:.9rem;color:#ff8a7a}
+.hint{color:var(--mute);font-size:.9rem}
+.arow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.arow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adel{color:#ff8a7a;font-weight:600;padding:4px 8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><span class="mark"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>Daily Collection</div>
+      <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search videos..." autocomplete="off" aria-label="Search videos"></label>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+  </div>
+</header>
+
+<main>
+  <div id="hero"></div>
+  <div class="sec"><h2 id="stitle">All Videos</h2><small id="scount"></small></div>
+  <div class="grid" id="grid"></div>
+  <div id="morewrap"></div>
+</main>
+
+<footer>© Daily Collection · Fresh videos every day</footer>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true">
+  <div class="box">
+    <div class="bar"><strong id="ptitle"></strong><button class="x" id="close" aria-label="Close">✕</button></div>
+    <div id="pbody"></div>
+  </div>
+</div>
+<div class="ov" id="admin" role="dialog" aria-modal="true">
+  <div class="box panel">
+    <div class="bar"><strong id="atitle">Admin Panel</strong><button class="x" id="aclose" aria-label="Close">✕</button></div>
+    <p class="hint" id="nocfg" hidden>Firebase is not set up yet. Paste your Firebase config into the file first.</p>
+    <div id="loginBox">
+      <label for="em">Email</label><input id="em" type="email" autocomplete="username">
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+      <p class="msg" id="lmsg"></p>
+      <button class="btn" id="loginGo">Log in</button>
+    </div>
+    <div id="manage" hidden>
+      <label for="vt">Video title</label><input id="vt" type="text">
+      <label for="vu">Video link (YouTube or Mega)</label><input id="vu" type="url">
+      <label>Cover photo (needed for Mega videos)</label>
+      <button type="button" class="pick" id="pickBtn">Choose photo from gallery</button>
+      <img id="prev" alt="" style="display:none">
+      <p class="msg" id="vmsg"></p>
+      <button class="btn" id="addBtn">Add video</button>
+      <h4>Direct link ad</h4>
+      <p class="hint" id="dlnow">No direct link set.</p>
+      <label for="dllink">Adsterra Direct Link</label>
+      <input id="dllink" type="url" placeholder="https://...">
+      <label for="dlsec">Seconds before the video starts</label>
+      <input id="dlsec" type="number" min="3" max="30" value="5">
+      <p class="msg" id="dlmsg"></p>
+      <button class="btn" id="dlsave">Save direct link</button>
+      <button class="link" id="dlreset">Remove direct link</button>
+      <h4>Banner ad (used when no direct link is set)</h4>
+      <p class="hint" id="adnow">Using the default ad.</p>
+      <label for="adcode">Paste the Adsterra banner code here</label>
+      <textarea id="adcode" rows="5" placeholder="&lt;script&gt; atOptions = {...} &lt;/script&gt;&#10;&lt;script src=&quot;https://...&quot;&gt;&lt;/script&gt;"></textarea>
+      <label for="adsec">Seconds the viewer must wait</label>
+      <input id="adsec" type="number" min="3" max="30" value="5">
+      <p class="msg" id="admsg"></p>
+      <button class="btn" id="adsave">Save ad</button>
+      <button class="link" id="adreset">Go back to the default ad</button>
+      <h4>Added videos</h4>
+      <div id="alist"></div>
+      <button class="link" id="logout">Log out</button>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ================= EDIT ONLY THIS PART ================= */
+const CONFIG = {
+  AD_PAGE: "https://mkmaruf9034-netizen.github.io/Daily-Collection-/ad-big.html",  // Adsterra banner page
+  AD_GENERIC: "https://mkmaruf9034-netizen.github.io/Daily-Collection-/ad.html",  // used for the ad you set in the Admin Panel
+  AD_SECONDS: 5,            // Seconds the ad must stay on screen
+  FREE_COUNT: 0,            // How many of the first videos are free (0 = all locked)
+  ADS_TO_UNLOCK: 1,         // How many ads must be watched to unlock one video
+  PAGE: 12                  // Videos shown per page
+};
+
+/* Videos are added from the Admin Panel: tap the logo 5 times, or add #admin to the end of the site address. */
+let VIDEOS = [];
+/* ======================================================== */
+
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const ytId = u => ((u || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
+const thumbOf = v => v.thumb || (ytId(v.url) ? `https://i.ytimg.com/vi/${ytId(v.url)}/hqdefault.jpg` : "");
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const LOCK = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+let prog = store.get("dc_prog", {});
+const adLabel = v => CONFIG.ADS_TO_UNLOCK === 1 ? "WATCH AD TO UNLOCK" : `UNLOCK — ${prog[v.url] || 0}/${CONFIG.ADS_TO_UNLOCK} ADS`;
+let cat = "All", shown = CONFIG.PAGE, unlocked = store.get("dc_unlocked", []);
+const isOpen = v => VIDEOS.indexOf(v) < CONFIG.FREE_COUNT || unlocked.includes(v.url);
+const img = (v, eager) => thumbOf(v) ? `<img src="${esc(thumbOf(v))}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">` : "";
+document.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.style.visibility = "hidden"; }, true);
+
+function render(){
+  const cats = ["All", ...new Set(VIDEOS.map(v => v.cat).filter(Boolean))];
+  if (!cats.includes(cat)) cat = "All";
+  $("chips").style.display = cats.length > 1 ? "" : "none";
+  $("chips").innerHTML = cats.map(c => `<button class="chip" aria-pressed="${c === cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+
+  const q = $("q").value.trim().toLowerCase();
+  const list = VIDEOS.filter(v => (cat === "All" || v.cat === cat) && (!q || `${v.title} ${v.cat || ""}`.toLowerCase().includes(q)));
+  $("stitle").textContent = q ? "Search results" : cat === "All" ? "All Videos" : cat;
+  $("scount").textContent = list.length ? `${list.length} video${list.length > 1 ? "s" : ""}` : "";
+
+  const showHero = cat === "All" && !q && list.length > 0;
+  if (showHero) {
+    const h = list[0], op = isOpen(h);
+    $("hero").innerHTML = `<button class="hero" data-i="${VIDEOS.indexOf(h)}">${img(h, true)}<div class="in"><span class="tag">New</span><h2>${esc(h.title)}</h2><span class="cta">${op ? PLAY : ""}${op ? "Watch now" : "Watch ad to play"}</span></div></button>`;
+  } else $("hero").innerHTML = "";
+
+  const rest = showHero ? list.slice(1) : list;
+  if (!list.length) { $("grid").innerHTML = `<p class="empty">${q ? "No videos match your search." : (window.dcReady ? "No videos yet." : "Loading...")}</p>`; $("morewrap").innerHTML = ""; return; }
+  $("grid").innerHTML = rest.slice(0, shown).map(v => `
+    <button class="vid" data-i="${VIDEOS.indexOf(v)}">
+      <div class="th">${img(v)}${v.cat ? `<span class="cat">${esc(v.cat)}</span>` : ""}<span class="state ${isOpen(v) ? "" : "lk"}">${isOpen(v) ? PLAY : LOCK}</span></div>
+      <h3>${esc(v.title)}</h3>
+    </button>`).join("");
+  $("morewrap").innerHTML = rest.length > shown ? '<button class="more" id="more">Load more</button>' : "";
+}
+
+$("chips").onclick = e => { const b = e.target.closest(".chip"); if (b) { cat = b.dataset.c; shown = CONFIG.PAGE; render(); } };
+let qT; $("q").oninput = () => { clearTimeout(qT); qT = setTimeout(() => { shown = CONFIG.PAGE; render(); }, 180); };
+$("morewrap").onclick = e => { if (e.target.closest("#more")) { shown += CONFIG.PAGE; render(); } };
+document.querySelector("main").onclick = e => { const b = e.target.closest("[data-i]"); if (b) openVideo(VIDEOS[+b.dataset.i]); };
+
+/* player */
+function showOv(title, html){ $("ptitle").textContent = title; $("pbody").innerHTML = html; $("ov").classList.add("on"); document.body.style.overflow = "hidden"; }
+function closeOv(){ $("pbody").innerHTML = ""; $("ov").classList.remove("on"); document.body.style.overflow = ""; }
+$("close").onclick = closeOv;
+$("ov").onclick = e => { if (e.target.id === "ov") closeOv(); };
+addEventListener("keydown", e => { if (e.key === "Escape") closeOv(); });
+
+function openVideo(v){
+  if (!v) return;
+  if (isOpen(v)) {
+    const id = ytId(v.url);
+    const mega = (v.url.match(/mega\.nz\/(?:file|embed)\/([\w-]+#[\w-]+)/) || [])[1];
+    if (mega) showOv(v.title, `<div class="frame"><iframe src="https://mega.nz/embed/${mega}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`);
+    else if (id) showOv(v.title, `<div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`);
+    else if (/\.(mp4|webm)(\?|$)/i.test(v.url)) showOv(v.title, `<div class="frame"><video src="${esc(v.url)}" controls autoplay playsinline></video></div>`);
+    else { window.open(v.url, "_blank", "noopener"); }
+  } else {
+    showOv(v.title, `<div class="gate"><div class="ic">${LOCK}</div><h3>Unlock this video</h3>
+      <p>Watch ${CONFIG.ADS_TO_UNLOCK === 1 ? "one short ad" : CONFIG.ADS_TO_UNLOCK + " short ads"} and the video starts right away.</p>
+      <div class="row"><button class="btn" id="adBtn">${adLabel(v)}</button><button class="sq" id="share" aria-label="Copy link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg></button></div>
+      <button class="link" id="cancel">Not now</button></div>`);
+    $("adBtn").onclick = () => watchAd(v);
+    $("cancel").onclick = closeOv;
+    $("share").onclick = () => { try { navigator.clipboard.writeText(location.href).then(() => toast("Link copied")); } catch(e) { toast("Could not copy"); } };
+  }
+}
+
+async function watchAd(v){
+  const btn = $("adBtn"), N = CONFIG.ADS_TO_UNLOCK;
+  const counted = () => {
+    prog[v.url] = (prog[v.url] || 0) + 1; store.set("dc_prog", prog);
+    if (prog[v.url] >= N) { unlocked.push(v.url); store.set("dc_unlocked", unlocked); render(); toast("Unlocked! 🎉"); openVideo(v); }
+    else { btn.disabled = false; btn.textContent = adLabel(v); toast(`Ad ${prog[v.url]}/${N} done. ${N - prog[v.url]} to go.`); }
+  };
+  if (DIRECT) {
+    const secs = DIRECT.seconds || CONFIG.AD_SECONDS, t0 = Date.now();
+    btn.disabled = true; btn.textContent = `Wait ${secs}s...`;
+    try { if (tg && tg.openLink) tg.openLink(DIRECT.link); else window.open(DIRECT.link, "_blank"); }
+    catch(e) { window.open(DIRECT.link, "_blank"); }
+    const tm0 = setInterval(() => {
+      if (!document.body.contains(btn)) { clearInterval(tm0); return; }
+      const left = Math.ceil(secs - (Date.now() - t0) / 1000);
+      if (left > 0) { btn.textContent = `Wait ${left}s...`; return; }
+      if (document.visibilityState !== "visible") return;
+      clearInterval(tm0); counted();
+    }, 500);
+    return;
+  }
+  btn.disabled = true;
+  const slot = document.createElement("div");
+  slot.style.cssText = "display:flex;justify-content:center;margin:12px 0";
+  const f = document.createElement("iframe");
+  const aw = AD ? AD.w : 300, ah = AD ? AD.h : 250;
+  f.width = aw; f.height = ah; f.scrolling = "no";
+  f.style.cssText = "border:0;max-width:100%;background:#fff;border-radius:10px";
+  f.src = (AD ? CONFIG.AD_GENERIC + "?key=" + AD.key + "&w=" + AD.w + "&h=" + AD.h + "&src=" + encodeURIComponent(AD.src) + "&t=" : CONFIG.AD_PAGE + "?t=") + Date.now();
+  slot.appendChild(f);
+  const row = btn.closest(".row"); if (row) row.before(slot);
+  let n = (AD && AD.seconds) || CONFIG.AD_SECONDS;
+  btn.textContent = `Wait ${n}s...`;
+  const tm = setInterval(() => {
+    if (!document.body.contains(btn)) { clearInterval(tm); return; }
+    n--;
+    if (n > 0) { btn.textContent = `Wait ${n}s...`; return; }
+    clearInterval(tm); slot.remove(); counted();
+  }, 1000);
+}
+
+let tt;
+function toast(m){ const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(tt); tt = setTimeout(() => t.style.display = "none", 2600); }
+
+let AD = null, DIRECT = null;
+window.DC = { set(list){ VIDEOS = list; window.dcReady = true; render(); }, setAd(a){ AD = a; }, setDirect(d){ DIRECT = d; } };
+render();
+</script>
+
+<script type="module">
+/* ============ PASTE YOUR FIREBASE CONFIG HERE ============ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDnhICl_QcSS3cJN0PQUD7NK28hEA-VwzQ",
+  authDomain: "daily-collection-4346e.firebaseapp.com",
+  projectId: "daily-collection-4346e",
+  appId: "1:713008561582:web:91098f60732b664cb35c3f"
+};
+/* ========================================================= */
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,addDoc,deleteDoc,doc,setDoc,onSnapshot,query,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let items = [];
+
+/* open / close the panel: tap the logo 5 times, or add #admin to the address */
+const openAdmin = () => { $("admin").classList.add("on"); document.body.style.overflow = "hidden"; };
+const closeAdmin = () => { $("admin").classList.remove("on"); document.body.style.overflow = ""; };
+let taps = 0, tapT;
+document.querySelector(".brand").addEventListener("click", () => {
+  taps++; clearTimeout(tapT); tapT = setTimeout(() => taps = 0, 1500);
+  if (taps >= 5) { taps = 0; openAdmin(); }
+});
+if (location.hash === "#admin") openAdmin();
+addEventListener("hashchange", () => { if (location.hash === "#admin") openAdmin(); });
+$("aclose").onclick = closeAdmin;
+
+function renderList(){
+  $("alist").innerHTML = items.map(v => `<div class="arow"><span>${esc(v.title)}</span><button class="adel" data-id="${esc(v.id)}">Delete</button></div>`).join("") || '<p class="hint">No videos yet.</p>';
+}
+
+if (FIREBASE_CONFIG.apiKey === "YOUR_API_KEY") {
+  window.DC.set([]);
+  $("loginBox").hidden = true; $("nocfg").hidden = false;
+} else {
+  const app = initializeApp(FIREBASE_CONFIG), db = getFirestore(app), auth = getAuth(app);
+
+  onSnapshot(query(collection(db, "videos"), orderBy("createdAt", "desc"), limit(100)),
+    snap => { items = snap.docs.map(d => ({id: d.id, ...d.data()})); window.DC.set(items); renderList(); },
+    err => { console.error(err); window.DC.set([]); toast("Could not load videos"); });
+
+  $("loginGo").onclick = async () => {
+    $("lmsg").textContent = "";
+    try { await signInWithEmailAndPassword(auth, $("em").value.trim(), $("pw").value); $("pw").value = ""; }
+    catch(e) { $("lmsg").textContent = "Login failed: wrong email or password."; }
+  };
+  $("pw").onkeydown = e => { if (e.key === "Enter") $("loginGo").click(); };
+  $("logout").onclick = () => signOut(auth);
+  onAuthStateChanged(auth, u => { $("loginBox").hidden = !!u; $("manage").hidden = !u; });
+
+  /* cover photo: picked from the gallery, shrunk on the phone, saved with the video */
+  let cover = "";
+  $("pickBtn").onclick = () => $("file").click();
+  $("file").onchange = () => {
+    const f = $("file").files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const w = Math.min(480, im.width), h = Math.round(im.height * w / im.width);
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        c.getContext("2d").drawImage(im, 0, 0, w, h);
+        cover = c.toDataURL("image/jpeg", .72);
+        $("prev").src = cover; $("prev").style.display = "block";
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(f);
+  };
+
+  $("addBtn").onclick = async () => {
+    const title = $("vt").value.trim(), url = $("vu").value.trim();
+    if (!title || !/^https?:\/\//i.test(url)) { $("vmsg").textContent = "Enter a title and a valid link (starting with https://)."; return; }
+    const isYt = /(?:youtu\.be\/|v=|embed\/|shorts\/)[\w-]{11}/.test(url);
+    if (!isYt && !cover) { $("vmsg").textContent = "Add a cover photo for this video."; return; }
+    $("addBtn").disabled = true; $("vmsg").textContent = "";
+    try {
+      await addDoc(collection(db, "videos"), {title, url, thumb: cover, createdAt: serverTimestamp()});
+      $("vt").value = ""; $("vu").value = ""; cover = ""; $("prev").style.display = "none"; $("file").value = "";
+      toast("Video added");
+    } catch(e) { console.error(e); $("vmsg").textContent = "Could not add. Check the Firestore rules and the admin email."; }
+    $("addBtn").disabled = false;
+  };
+
+  $("alist").onclick = async e => {
+    const b = e.target.closest(".adel"); if (!b || !confirm("Delete this video?")) return;
+    try { await deleteDoc(doc(db, "videos", b.dataset.id)); toast("Deleted"); }
+    catch(err) { toast("Could not delete"); }
+  };
+  /* ad settings: paste the Adsterra code, it is saved in Firestore (settings/ad) */
+  onSnapshot(doc(db, "settings", "ad"), snap => {
+    const a = snap.exists() ? snap.data() : null;
+    window.DC.setAd(a);
+    $("adnow").textContent = a ? `Current ad: ${a.w}x${a.h}, wait ${a.seconds}s.` : "Using the default ad.";
+  }, err => console.error(err));
+
+  $("adsave").onclick = async () => {
+    const code = $("adcode").value, m = $("admsg");
+    const key = (code.match(/['"]key['"]\s*:\s*['"]([a-f0-9]{32})['"]/) || [])[1];
+    const w = +((code.match(/['"]width['"]\s*:\s*(\d+)/) || [])[1]);
+    const h = +((code.match(/['"]height['"]\s*:\s*(\d+)/) || [])[1]);
+    let src = (code.match(/src\s*=\s*["']((?:https:)?\/\/[^"']+)["']/) || [])[1] || "";
+    if (src.startsWith("//")) src = "https:" + src;
+    const seconds = Math.min(30, Math.max(3, parseInt($("adsec").value, 10) || 5));
+    if (!/['"]format['"]\s*:\s*['"]iframe['"]/.test(code) || !key || !w || !h || !src) {
+      m.textContent = "Could not read this code. Paste the full Banner code (both <script> parts) from Adsterra."; return;
+    }
+    if (w > 728 || h > 600) { m.textContent = "This banner is too big. Use 300x250 or 320x50."; return; }
+    m.textContent = ""; $("adsave").disabled = true;
+    try {
+      await setDoc(doc(db, "settings", "ad"), {key, w, h, src, seconds, updatedAt: serverTimestamp()});
+      $("adcode").value = ""; toast("Ad saved");
+    } catch(e) { console.error(e); m.textContent = "Could not save. Check the Firestore rules (settings) and the admin email."; }
+    $("adsave").disabled = false;
+  };
+  $("adreset").onclick = async () => {
+    if (!confirm("Go back to the default ad?")) return;
+    try { await deleteDoc(doc(db, "settings", "ad")); toast("Default ad restored"); }
+    catch(e) { toast("Could not reset"); }
+  };
+
+  /* direct link ad: one link, opens when the viewer taps unlock (settings/direct) */
+  onSnapshot(doc(db, "settings", "direct"), snap => {
+    const d = snap.exists() ? snap.data() : null;
+    window.DC.setDirect(d);
+    $("dlnow").textContent = d ? `Direct link is ON, wait ${d.seconds}s.` : "No direct link set.";
+  }, err => console.error(err));
+  $("dlsave").onclick = async () => {
+    const link = $("dllink").value.trim(), m = $("dlmsg");
+    const seconds = Math.min(30, Math.max(3, parseInt($("dlsec").value, 10) || 5));
+    if (!/^https:\/\/[^\s]+$/i.test(link)) { m.textContent = "Paste the full Direct Link (starting with https://)."; return; }
+    m.textContent = ""; $("dlsave").disabled = true;
+    try { await setDoc(doc(db, "settings", "direct"), {link, seconds, updatedAt: serverTimestamp()}); $("dllink").value = ""; toast("Direct link saved"); }
+    catch(e) { console.error(e); m.textContent = "Could not save. Check the Firestore rules (settings) and the admin email."; }
+    $("dlsave").disabled = false;
+  };
+  $("dlreset").onclick = async () => {
+    if (!confirm("Remove the direct link?")) return;
+    try { await deleteDoc(doc(db, "settings", "direct")); toast("Direct link removed"); }
+    catch(e) { toast("Could not remove"); }
+  };
+
+}
+</script>
+</body>
+</html>
